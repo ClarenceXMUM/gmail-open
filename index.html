@@ -17,9 +17,10 @@
 </style></head>
 <body><div class="card">
 <h2>打开 Gmail 邮件</h2>
-<p id="msg">点下面的按钮，会直接打开 Gmail App 里的那封邮件</p>
+<p id="msg">点下面的按钮，会直接打开 Gmail App 里的那封邮件<br><small>按钮没反应？请用 Chrome 打开本页再点</small></p>
 <a id="btn" class="btn" href="#">用 Gmail App 打开</a>
 <a id="web" class="web" href="#">改用网页版打开</a>
+<p id="how"></p>
 <p id="raw"></p>
 </div>
 <script>
@@ -45,6 +46,9 @@
   // 会直接走 fallback 到网页版（2026-12-24 实测踩过）。所以必须留给用户点按钮（真实手势）。
   btn.href = target;
   webLink.href = web;
+  document.getElementById('how').textContent =
+    (target === web ? '系统识别：' + (ua.slice(0, 40)) + ' → 方式：网页'
+                    : '系统识别：Android → 方式：App (intent)');
   document.getElementById('raw').textContent = web;
 })();
 </script></body></html>
