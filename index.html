@@ -4,65 +4,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>打开邮件</title>
 <style>
-  html,body{height:100%}
   body{margin:0;font-family:-apple-system,Roboto,"Noto Sans SC",sans-serif;background:#0f1115;color:#e7e9ee;
-       display:flex;align-items:center;justify-content:center}
-  .card{text-align:center;padding:26px;max-width:90vw}
-  h2{margin:0 0 6px;font-size:19px}
-  p{opacity:.7;font-size:13px;margin:8px 0}
-  a.btn{display:inline-block;margin:8px 6px 0;background:#1a73e8;color:#fff;padding:13px 20px;
-        border-radius:12px;text-decoration:none;font-size:16px;font-weight:600}
-  a.btn2{background:#3c4043}
-  a.web{display:block;margin-top:16px;color:#8ab4f8;font-size:13px;text-decoration:none;opacity:.85}
-  #how{font-size:12px;opacity:.5}
-  #raw{font-size:11px;opacity:.3;word-break:break-all;margin-top:18px}
+       display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .card{text-align:center;padding:28px;max-width:88vw}
+  h2{margin:0 0 8px;font-size:19px}
+  p{opacity:.65;font-size:14px}
+  a{color:#8ab4f8}
 </style></head>
 <body><div class="card">
-<h2>打开 Gmail 邮件</h2>
-<p id="msg">点 A 试试：它只负责启动 Gmail App，不带邮件</p>
-<a id="btnA" class="btn" href="#">A · 只打开 Gmail App</a>
-<a id="btn" class="btn" href="#">B · 打开指定邮件（https intent）</a>
-<a id="btnC" class="btn btn2" href="#">C · 打开指定邮件（通知式 content intent）</a>
-<a id="web" class="web" href="#">改用网页版打开</a>
-<p id="how"></p>
-<p id="raw"></p>
+<h2>正在打开 Gmail…</h2>
+<p id="msg">请稍候</p>
+<p><a id="go" href="#">没有自动跳转？点这里</a></p>
 </div>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var t = q.get('t') || '', d = q.get('d') || '', a = q.get('a') || 'cyfnick777@gmail.com';
-  var msg = document.getElementById('msg'), btn = document.getElementById('btn'),
-      btnA = document.getElementById('btnA'), btnC = document.getElementById('btnC'),
-      webLink = document.getElementById('web');
-  if (!t) { msg.textContent = '链接缺少邮件编号'; btn.style.display = 'none'; return; }
-  var web = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) + '#all/' + t;
+  var m = q.get('m') || '';
+  var msg = document.getElementById('msg'), go = document.getElementById('go');
+  if (!m) { msg.textContent = '链接缺少邮件编号'; go.style.display = 'none'; return; }
   var ua = navigator.userAgent || '';
-
-  // A: 只启动 Gmail App（验证 intent 机制本身能不能通）
-  btnA.href = 'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;action=android.intent.action.VIEW;end';
-
-  // B: https 深度链接交给 Gmail 包（常见写法）
-  var bTarget = 'intent://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) +
-                '#all/' + t +
-                '#Intent;scheme=https;package=com.google.android.gm;action=android.intent.action.VIEW;S.browser_fallback_url=' +
-                encodeURIComponent(web) + ';end';
-  btn.href = bTarget;
-
-  // C: Gmail 通知用的内部 content:// intent（conversationId = thread-f:<十进制线程 ID>）
-  var acctUri = 'content://com.google.android.gm.sapi/' + a + '/account?account_type=com.google';
-  var cTarget = 'intent://com.google.android.gm.sapi/' + a + '/notifications?account_type=com.google' +
-    '#Intent;scheme=content;package=com.google.android.gm;action=android.intent.action.VIEW;' +
-    'component=com.google.android.gm/.ui.MailActivityGmail;' +
-    'S.conversationId=' + encodeURIComponent('#thread-f:' + d) + ';' +
-    'S.accountUri=' + encodeURIComponent(acctUri) + ';' +
-    'S.accountName=' + encodeURIComponent(a) + ';' +
-    'S.accountType=com.google;' +
-    'B.gigNotification=true;' +
-    'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
-  btnC.href = cTarget;
-
-  webLink.href = web;
-  document.getElementById('how').textContent = 'UA: ' + ua.slice(0, 60);
-  document.getElementById('raw').textContent = web;
+  var mobile = /Android|iPhone|iPad|iPod/i.test(ua);
+  var mid = '%3C' + encodeURIComponent(m) + '%3E';
+  // 手机网页版 Gmail 只认 /mail/mu/mp/0/#tl/search/... 这条搜索路由；
+  // 桌面版走 /mail/u/0/#search/...（2026-12-24 实测两条都能定位到唯一那封邮件）
+  var url = mobile
+    ? 'https://mail.google.com/mail/mu/mp/0/#tl/search/rfc822msgid%3A' + mid
+    : 'https://mail.google.com/mail/u/0/#search/rfc822msgid%3A' + mid;
+  go.href = url;
+  location.replace(url);
 })();
 </script></body></html>
