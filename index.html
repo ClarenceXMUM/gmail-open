@@ -39,12 +39,12 @@
   var ua = navigator.userAgent || '';
 
   // A: 只启动 Gmail App（验证 intent 机制本身能不能通）
-  btnA.href = 'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end';
+  btnA.href = 'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;action=android.intent.action.VIEW;end';
 
   // B: https 深度链接交给 Gmail 包（常见写法）
   var bTarget = 'intent://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) +
                 '#all/' + t +
-                '#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=' +
+                '#Intent;scheme=https;package=com.google.android.gm;action=android.intent.action.VIEW;S.browser_fallback_url=' +
                 encodeURIComponent(web) + ';end';
   btn.href = bTarget;
 
