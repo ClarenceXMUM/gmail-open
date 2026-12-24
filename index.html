@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打开邮件</title>
+<style>
+  html,body{height:100%}
+  body{margin:0;font-family:-apple-system,Roboto,"Noto Sans SC",sans-serif;background:#0f1115;color:#e7e9ee;
+       display:flex;align-items:center;justify-content:center}
+  .card{text-align:center;padding:28px;max-width:88vw}
+  h2{margin:0 0 8px;font-size:20px}
+  p{opacity:.7;font-size:14px;margin:8px 0}
+  a.btn{display:inline-block;margin-top:14px;background:#1a73e8;color:#fff;padding:14px 24px;
+        border-radius:12px;text-decoration:none;font-size:17px}
+  #raw{font-size:11px;opacity:.35;word-break:break-all;margin-top:22px}
+</style></head>
+<body><div class="card">
+<h2>打开 Gmail 邮件</h2>
+<p id="msg">正在跳转到 Gmail 应用…</p>
+<a id="btn" class="btn" href="#">打开 Gmail</a>
+<p id="raw"></p>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var t = q.get('t') || '', d = q.get('d') || '', a = q.get('a') || '';
+  var msg = document.getElementById('msg'), btn = document.getElementById('btn');
+  if (!t) { msg.textContent = '链接缺少邮件编号'; btn.style.display = 'none'; return; }
+  var web = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) + '#all/' + t;
+  var ua = navigator.userAgent || '';
+  var target = web;
+  if (/iPhone|iPad|iPod/i.test(ua) && d) {
+    target = 'googlegmail://conversation/?conversationID=thread-f:' + d +
+             '&account=' + encodeURIComponent(a);
+  } else if (/Android/i.test(ua)) {
+    target = 'intent://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) +
+             '#all/' + t +
+             '#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=' +
+             encodeURIComponent(web) + ';end';
+  }
+  btn.href = target;
+  document.getElementById('raw').textContent = web;
+  try { location.href = target; } catch (e) {}
+  btn.textContent = '点这里打开 Gmail';
+})();
+</script></body></html>
