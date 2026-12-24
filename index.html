@@ -7,18 +7,22 @@
   html,body{height:100%}
   body{margin:0;font-family:-apple-system,Roboto,"Noto Sans SC",sans-serif;background:#0f1115;color:#e7e9ee;
        display:flex;align-items:center;justify-content:center}
-  .card{text-align:center;padding:28px;max-width:88vw}
-  h2{margin:0 0 8px;font-size:20px}
-  p{opacity:.7;font-size:14px;margin:8px 0}
-  a.btn{display:inline-block;margin-top:14px;background:#1a73e8;color:#fff;padding:14px 24px;
-        border-radius:12px;text-decoration:none;font-size:17px;font-weight:600}
-  a.web{display:block;margin-top:18px;color:#8ab4f8;font-size:14px;text-decoration:none;opacity:.85}
-  #raw{font-size:11px;opacity:.35;word-break:break-all;margin-top:22px}
+  .card{text-align:center;padding:26px;max-width:90vw}
+  h2{margin:0 0 6px;font-size:19px}
+  p{opacity:.7;font-size:13px;margin:8px 0}
+  a.btn{display:inline-block;margin:8px 6px 0;background:#1a73e8;color:#fff;padding:13px 20px;
+        border-radius:12px;text-decoration:none;font-size:16px;font-weight:600}
+  a.btn2{background:#3c4043}
+  a.web{display:block;margin-top:16px;color:#8ab4f8;font-size:13px;text-decoration:none;opacity:.85}
+  #how{font-size:12px;opacity:.5}
+  #raw{font-size:11px;opacity:.3;word-break:break-all;margin-top:18px}
 </style></head>
 <body><div class="card">
 <h2>打开 Gmail 邮件</h2>
-<p id="msg">点下面的按钮，会直接打开 Gmail App 里的那封邮件<br><small>按钮没反应？请用 Chrome 打开本页再点</small></p>
-<a id="btn" class="btn" href="#">用 Gmail App 打开</a>
+<p id="msg">点 A 试试：它只负责启动 Gmail App，不带邮件</p>
+<a id="btnA" class="btn" href="#">A · 只打开 Gmail App</a>
+<a id="btn" class="btn" href="#">B · 打开指定邮件（https intent）</a>
+<a id="btnC" class="btn btn2" href="#">C · 打开指定邮件（通知式 content intent）</a>
 <a id="web" class="web" href="#">改用网页版打开</a>
 <p id="how"></p>
 <p id="raw"></p>
@@ -26,29 +30,39 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var t = q.get('t') || '', d = q.get('d') || '', a = q.get('a') || '';
+  var t = q.get('t') || '', d = q.get('d') || '', a = q.get('a') || 'cyfnick777@gmail.com';
   var msg = document.getElementById('msg'), btn = document.getElementById('btn'),
+      btnA = document.getElementById('btnA'), btnC = document.getElementById('btnC'),
       webLink = document.getElementById('web');
   if (!t) { msg.textContent = '链接缺少邮件编号'; btn.style.display = 'none'; return; }
   var web = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) + '#all/' + t;
   var ua = navigator.userAgent || '';
-  var target = web;
-  if (/iPhone|iPad|iPod/i.test(ua) && d) {
-    target = 'googlegmail://conversation/?conversationID=thread-f:' + d +
-             '&account=' + encodeURIComponent(a);
-  } else if (/Android/i.test(ua)) {
-    target = 'intent://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) +
-             '#all/' + t +
-             '#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=' +
-             encodeURIComponent(web) + ';end';
-  }
-  // 不要用 JS 自动跳 intent：Chrome 规定「非用户手势触发的 intent」不会拉起 App，
-  // 会直接走 fallback 到网页版（2026-12-24 实测踩过）。所以必须留给用户点按钮（真实手势）。
-  btn.href = target;
+
+  // A: 只启动 Gmail App（验证 intent 机制本身能不能通）
+  btnA.href = 'intent://mail.google.com/#Intent;scheme=https;package=com.google.android.gm;end';
+
+  // B: https 深度链接交给 Gmail 包（常见写法）
+  var bTarget = 'intent://mail.google.com/mail/u/?authuser=' + encodeURIComponent(a) +
+                '#all/' + t +
+                '#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=' +
+                encodeURIComponent(web) + ';end';
+  btn.href = bTarget;
+
+  // C: Gmail 通知用的内部 content:// intent（conversationId = thread-f:<十进制线程 ID>）
+  var acctUri = 'content://com.google.android.gm.sapi/' + a + '/account?account_type=com.google';
+  var cTarget = 'intent://com.google.android.gm.sapi/' + a + '/notifications?account_type=com.google' +
+    '#Intent;scheme=content;package=com.google.android.gm;action=android.intent.action.VIEW;' +
+    'component=com.google.android.gm/.ui.MailActivityGmail;' +
+    'S.conversationId=' + encodeURIComponent('#thread-f:' + d) + ';' +
+    'S.accountUri=' + encodeURIComponent(acctUri) + ';' +
+    'S.accountName=' + encodeURIComponent(a) + ';' +
+    'S.accountType=com.google;' +
+    'B.gigNotification=true;' +
+    'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  btnC.href = cTarget;
+
   webLink.href = web;
-  document.getElementById('how').textContent =
-    (target === web ? '系统识别：' + (ua.slice(0, 40)) + ' → 方式：网页'
-                    : '系统识别：Android → 方式：App (intent)');
+  document.getElementById('how').textContent = 'UA: ' + ua.slice(0, 60);
   document.getElementById('raw').textContent = web;
 })();
 </script></body></html>
